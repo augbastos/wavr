@@ -81,9 +81,8 @@ enabled in the same session.
 
 What the repository does enforce:
 
-- `tests` and `scpe` run on every pull request, so the backend suite, the
-  guarantee mutation pass, the three SDK jobs and the disclosure check always
-  have a verdict on the head commit.
+- `tests` runs on every pull request, so the backend suite, the guarantee
+  mutation pass and the three SDK jobs always have a verdict on the head commit.
 - `browser` is the one exception inside `tests`, and it is SKIPPED rather than
   absent. A `what-changed` job asks whether the commit touches anything a real
   Chromium could observe — the served pages, the code that serves them, its own
