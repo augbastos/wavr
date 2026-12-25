@@ -135,7 +135,7 @@ def build_router(*, space_fn, rooms_fn, room_state_fn, coverage_fn, anchors_fn,
 
     @router.post("/api/experience/sessions")
     async def open_session(experience_id: str = Body(...), room: str = Body(""),
-                           metadata: dict = Body(None),
+                           metadata: dict | None = Body(None),
                            _=Depends(require_scope("presence:read"))):
         try:
             session = sessions.open(experience_id, room=room,

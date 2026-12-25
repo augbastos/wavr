@@ -184,7 +184,7 @@ def build_setup_router(space_store, settings, cores, *, devices=None,
     @router.post("/api/setup/create-space")
     async def create_space(name: str = Body(...), kind: str = Body("home"),
                            owner_name: str = Body("Owner"),
-                           functions: list[str] = Body(None),
+                           functions: list[str] | None = Body(None),
                            room: str = Body("")):
         """Create the Space this Core serves, mint its Owner, and register this
         machine as its first Core.
@@ -250,7 +250,7 @@ def build_setup_router(space_store, settings, cores, *, devices=None,
     async def join_space(space_id: str = Body(...), name: str = Body(...),
                          owner_name: str = Body("Owner"),
                          kind: str = Body(DEFAULT_SPACE_KIND),
-                         functions: list[str] = Body(None)):
+                         functions: list[str] | None = Body(None)):
         """Adopt an EXISTING Space's identity on this Core.
 
         This is the second-Core path. It records the shared `space_id` and
@@ -419,7 +419,7 @@ def build_space_router(space_store, cores, *, devices=None,
                 "kinds": list(SPACE_KINDS)}
 
     @router.put("/api/space")
-    async def update_space(name: str = Body(...), kind: str = Body(None)):
+    async def update_space(name: str = Body(...), kind: str | None = Body(None)):
         try:
             return space_store.rename_space(name, kind).to_dict()
         except SpaceError as exc:
@@ -457,7 +457,7 @@ def build_space_router(space_store, cores, *, devices=None,
     @router.post("/api/space/people")
     async def add_person(display_name: str = Body(...),
                          role: str = Body("user"),
-                         expires_at: str = Body(None)):
+                         expires_at: str | None = Body(None)):
         try:
             person = space_store.add_person(display_name, role, expires_at=expires_at)
         except SpaceError as exc:
@@ -558,7 +558,7 @@ def build_space_router(space_store, cores, *, devices=None,
     @router.put("/api/space/devices/{device_id}/functions")
     async def set_functions(device_id: str, functions: list[str] = Body(...),
                             room: str = Body(""), portable: bool = Body(False),
-                            platform: str = Body(None)):
+                            platform: str | None = Body(None)):
         # `platform` omitted means "leave it alone", not "blank it". The store
         # replaces the whole row, so without this an editor that only knows
         # about functions/room/portable silently erases what the device itself
@@ -590,7 +590,7 @@ def build_space_router(space_store, cores, *, devices=None,
                 "recommendation": recommend(parsed).to_dict()}
 
     @router.post("/api/space/devices/{device_id}/person")
-    async def associate(device_id: str, person_id: str = Body(None, embed=True)):
+    async def associate(device_id: str, person_id: str | None = Body(None, embed=True)):
         """Bind (or unbind, with a null person_id) a device to a person.
 
         Always recorded as `confirmed` — this route is reached by an
@@ -728,7 +728,7 @@ def build_settings_router(settings, deps=None, is_local_fn=None) -> APIRouter:
 
     @router.put("/api/settings/{key}")
     async def set_setting(request: Request, key: str, value=Body(..., embed=True),
-                          consent: str = Body(None, embed=True)):
+                          consent: str | None = Body(None, embed=True)):
         _refuse_remote(request, key)
         try:
             stored = settings.set(key, value, consent=consent)
@@ -794,7 +794,7 @@ def build_discovery_router(inbox, deps=None, *, cameras=None, onvif_probe=None,
 
     @router.get("/api/discoveries")
     async def list_discoveries(status: str = Query("pending"),
-                               kind: str = Query(None),
+                               kind: str | None = Query(None),
                                limit: int = Query(200, ge=1, le=1000)):
         try:
             items = inbox.list_items(
@@ -825,7 +825,7 @@ def build_discovery_router(inbox, deps=None, *, cameras=None, onvif_probe=None,
 
     @router.post("/api/discoveries/{discovery_id}/add-camera")
     async def add_camera(discovery_id: str, room: str = Body(...),
-                         name: str = Body(None), username: str = Body(""),
+                         name: str | None = Body(None), username: str = Body(""),
                          password: str = Body(""),
                          confidence: float = Body(0.6)):
         """Turn a "this looks like a camera" card into a configured camera.

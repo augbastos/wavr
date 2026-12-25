@@ -6282,7 +6282,7 @@ def create_app(sources=None, storage=None, hub=None, fusion=None, camera_store=N
     if cfg.multidevice:
         @app.post("/api/pair-code")
         async def pair_code(role: str = Body("user", embed=True),
-                            person_id: str = Body(None, embed=True),
+                            person_id: str | None = Body(None, embed=True),
                             _=Depends(require_local),
                             __=Depends(require_scope("admin"))):
             # Operator (loopback root / central) mints a one-time pairing code that a
