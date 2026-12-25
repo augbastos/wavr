@@ -23,6 +23,7 @@ fails until somebody decides which it is.
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -126,12 +127,15 @@ def _seed(path):
 
     # Through the real store, so the schema is whatever the product creates
     # rather than whatever this test guessed. The log is edge-triggered, so the
-    # room has to actually change state to leave a row.
+    # room has to actually change state to leave a row. Dated from today, because
+    # the log drops rows older than its retention as it writes: a fixed date makes
+    # this fixture seed nothing once enough weeks have passed.
     from wavr.occupancy_log import OccupancyLog
     log = OccupancyLog(path)
+    now = datetime.now(timezone.utc)
     for i in range(5):
         log.append_if_changed("sala", bool(i % 2 == 0), 0.9, None,
-                              f"2026-09-0{i + 1}T10:00:00+00:00")
+                              (now - timedelta(days=5 - i)).isoformat())
 
 
 def test_counts_are_reported_before_anything_is_deleted(db):
