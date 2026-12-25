@@ -69,8 +69,7 @@ environments, make the skip loud and specific about what is missing.
 
 `main` is protected by a ruleset. It cannot be force-pushed or deleted, and
 every change reaches it through a pull request whose required checks —
-`what-changed`, `test`, `guarantees`, the three SDK jobs and `verify` — must be
-green.
+`what-changed`, `test`, `guarantees` and the three SDK jobs — must be green.
 
 Worth knowing, because it explains the shape of this file: none of that was
 possible until publication. Rulesets answer `403 — Upgrade to GitHub Pro or make

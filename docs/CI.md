@@ -13,9 +13,9 @@ exercise the native and client tiers without a release PR.
 
 | Tier | Trigger | Checks |
 | --- | --- | --- |
-| Fast | Every PR and push to `main` | Python suite, generated conformance and design files, publication gate, companion and SDK tests, native host build and CTest. Browser tests run when their observable inputs change, and always on `release/*` PRs. |
+| Fast | Every PR and push to `main` | Python suite, guarantee mutation checks, generated conformance and design files, publication gate, companion and SDK tests, native host build and CTest. Browser tests run when their observable inputs change, and always on `release/*` PRs. |
 | Platform | PR changing `native/`, `clients/`, `core-launcher/`, or `conformance/`; every `release/*` PR; manual dispatch | Android debug assembly and JVM unit tests, Slint desktop Cargo tests on Linux and Windows, native Zig cross builds and Android NDK builds. A diff that cannot be calculated runs these checks. |
-| Heavy | `release/*` PR or manual dispatch | Native ASan/UBSan, libFuzzer, and the guarantee mutation checks. |
+| Heavy | `release/*` PR or manual dispatch | Native ASan/UBSan and libFuzzer. |
 | Packaging | `v*` tag (or manual dispatch for a dry build) | Python distribution and Windows installer build/smoke; only a tag can create a draft release. |
 
 Docker, firmware and installer-matrix workflows retain their own path filters.
