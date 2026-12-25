@@ -39,6 +39,8 @@ def test_every_parameter_that_defaults_to_none_accepts_null(
         monkeypatch, tmp_path, served_routes):
     checked, refused = 0, []
     for route in served_routes(_app(monkeypatch, tmp_path)):
+        if not inspect.isroutine(route.endpoint):
+            continue             # a mounted ASGI object declares no parameters
         hints = typing.get_type_hints(route.endpoint)
         for name, p in inspect.signature(route.endpoint).parameters.items():
             if not isinstance(p.default, (Param, Body)) or p.default.default is not None:
