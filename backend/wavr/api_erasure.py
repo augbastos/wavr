@@ -77,7 +77,7 @@ def build_erasure_router(db_path: str = "", deps=None) -> APIRouter:
         }
 
     @router.post("/api/privacy/erase")
-    async def do_erase(categories: list[str] = Body(default=None),
+    async def do_erase(categories: list[str] | None = Body(default=None),
                        confirm: bool = Body(default=False)):
         """Delete the named categories. Nothing happens without `confirm`.
 
