@@ -13,14 +13,13 @@ exercise the native and client tiers without a release PR.
 
 | Tier | Trigger | Checks |
 | --- | --- | --- |
-| Fast | Every PR and push to `main` | Python suite, generated conformance and design files, publication gate, companion and SDK tests, native host build and CTest. Browser tests run when their observable inputs change, and always on `release/*` PRs. |
+| Fast | Every PR and push to `main` | Python suite, guarantee mutation checks, generated conformance and design files, publication gate, companion and SDK tests, native host build and CTest. Browser tests run when their observable inputs change, and always on `release/*` PRs. |
 | Platform | PR changing `native/`, `clients/`, `core-launcher/`, or `conformance/`; every `release/*` PR; manual dispatch | Android debug assembly and JVM unit tests, Slint desktop Cargo tests on Linux and Windows, native Zig cross builds and Android NDK builds. A diff that cannot be calculated runs these checks. |
-| Heavy | `release/*` PR or manual dispatch | Native ASan/UBSan, libFuzzer, and the guarantee mutation checks. |
+| Heavy | `release/*` PR or manual dispatch | Native ASan/UBSan and libFuzzer. |
 | Packaging | `v*` tag (or manual dispatch for a dry build) | Python distribution and Windows installer build/smoke; only a tag can create a draft release. |
 
 Docker, firmware and installer-matrix workflows retain their own path filters.
-SCPE and its seal run on PRs. The maintenance auto-merge workflow has its own
-branch and integrity gates; a `release/*` branch is outside its accepted branch
+The maintenance auto-merge workflow has its own branch and integrity gates; a `release/*` branch is outside its accepted branch
 pattern. The release PR should be reviewed with all applicable workflow results,
 not only the `tests` check.
 
@@ -61,8 +60,6 @@ Measure after the first run with `gh run view --json jobs`.
 | `firmware/build` | Linux | ESP32 variants and native logic | PlatformIO toolchain | Firmware inputs | 5–15 |
 | `install-matrix/shellcheck` | Linux | Installer shell syntax | Package setup | Installer/backend inputs | 1–3 |
 | `install-matrix/install` (five legs) | Linux | Install/start/uninstall per distro and arm64 | Package install, QEMU on arm64 | Installer/backend inputs | 4–12 per leg |
-| `scpe/verify` | Reusable workflow | Disclosure check | External workflow | PR | 1–5 (external steps unknown) |
-| `scpe-seal/seal` | Reusable workflow | Trusted disclosure seal | External workflow | SCPE completion | 1–5 (external steps unknown) |
 | `jules-automerge/merge` | Linux | Maintenance PR integrity decision | API checks | Tests completion | 1–2 |
 | `release/verify` | Linux | Suite on tag | Python suite | Tag, manual | 4–10 |
 | `release/python-dist` | Linux | Wheel/sdist and checksums | Package build | After verify | 1–3 |
